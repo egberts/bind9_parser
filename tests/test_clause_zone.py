@@ -106,6 +106,22 @@ notify-to-soa yes; };"""
                         'zone_name': 'black'}]}
         )
 
+    def test_isc_clause_zone_classless_reverse_names(self):
+        """Keep the RFC 2317 slash distinct from an underscore or a dash."""
+        assert_parser_result_dict_true(
+            clause_stmt_zone_series,
+            """zone "128/27.0.0.10.in-addr.arpa" IN { type master; };
+               zone "128_27.0.0.10.in-addr.arpa" { type master; };
+               zone "128-27.0.0.10.in-addr.arpa" { type master; };
+               zone '160/27.0.0.10.in-addr.arpa' { type master; };""",
+            {'zones': [
+                {'zone_name': '128/27.0.0.10.in-addr.arpa', 'class': 'IN', 'type': 'master'},
+                {'zone_name': '128_27.0.0.10.in-addr.arpa', 'type': 'master'},
+                {'zone_name': '128-27.0.0.10.in-addr.arpa', 'type': 'master'},
+                {'zone_name': '160/27.0.0.10.in-addr.arpa', 'type': 'master'},
+            ]}
+        )
+
     def test_isc_clause_zone__clause_stmt_zone_series_3_passing(self):
         """ Clause zone; Statement zone series 3; passing mode """
         test_data = 'zone black { type forward; forwarders { 1.2.3.4;}; };' + \

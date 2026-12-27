@@ -378,11 +378,12 @@ view_name = (
 view_name.setName('<view-name>')
 
 # zone_name can begin with a digit/alpha/certain-symbol
-# zone_name cannot use '/!#' charset, as well as '{};\'\"'
+# Keep slash out of unquoted names, where it can start a comment.
 charset_zone_name_base = alphanums\
                          + '_-.+~@$%^&*()=[]\\|:<>`?'  # no semicolon nor curly braces allowed
-charset_zone_name_dquotable = charset_zone_name_base + "'"
-charset_zone_name_squotable = charset_zone_name_base + '"'
+# Quoted RFC 2317 zone names can include a slash, e.g. "128/27.0.0.10.in-addr.arpa".
+charset_zone_name_dquotable = charset_zone_name_base + "/'"
+charset_zone_name_squotable = charset_zone_name_base + '/"'
 
 zone_name_base = Word(charset_zone_name_base)('zone_name')
 zone_name_base.setName('<zone-name-unquoted>')
