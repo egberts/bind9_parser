@@ -7,3 +7,5 @@ It is just a low priority.
   - Need to incorporate ParseElement action functions into a class-based one
     - How to deal with func(--> self <--, ...)
 
+- Now output all those Pythons back into named.conf format 
+  - needs an output generator

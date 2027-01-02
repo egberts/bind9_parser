@@ -686,7 +686,7 @@ tls_algorithm_name_list_series.setName('<tls_algorithm_name>; [ <tls_algorithm_n
 # Quoteable primary name
 # Yes, ISC Bind9 supports period in primary_name_type
 charset_primaries_name = alphanums \
-                       + '_-\.+~@$%^&*()=[]\\|:<>`?'  # no semicolon nor curly braces allowed
+                       + '_-.+~@$%^&*()=[]\\|:<>`?'  # no semicolon nor curly braces allowed
 primaries_name_type = Word(charset_primaries_name, min=1, max=63)('primaries_name_type')
 primaries_name_type.setName('<primaries_name>')
 primaries_name_type_squotable = Word(charset_primaries_name + '"')
