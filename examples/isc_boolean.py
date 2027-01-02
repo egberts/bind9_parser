@@ -1,40 +1,21 @@
 #!/usr/bin/env python3
 
-from pyparsing import Char, Group, Optional, Word, alphanums,\
-    CaselessLiteral, Literal
+from pyparsing import CaselessLiteral, Group, Literal, ParseException, replaceWith
+
 
 def parse_me(parse_element, pattern):
     result = parse_element.parseString(pattern, parseAll=True)
     print('result:', result.asDict())
     return result.asDict()
 
-def convertBoolean(s, l, toks):
-    print('toks:', toks)
-    if len(toks[0]):
-        if (toks[0].lower() == 'true') or (toks[0].lower() == 'yes'):
-            return True
-        elif (toks[0].lower() == 'false') or (toks[0].lower() == 'no'):
-            return False
-        if toks[0].isnumeric():
-            if int(toks[0]) == 1:
-                return True
-            elif int(toks[0]) == 0:
-                return False
-    else:
-        return False
 
+true_value = CaselessLiteral('true') | CaselessLiteral('yes') | Literal('1')
+false_value = CaselessLiteral('false') | CaselessLiteral('no') | Literal('0')
 isc_boolean = (
-    CaselessLiteral('true')
-    | CaselessLiteral('false')
-    | CaselessLiteral('yes')
-    | CaselessLiteral('no')
-    | Literal('1')
-    | Literal('0')
+    true_value.setParseAction(replaceWith(True))
+    | false_value.setParseAction(replaceWith(False))
 )
-
-find_pattern = Group(
-    Word(alphanums + '_-/:.')('isc_boolean').setParseAction(convertBoolean)
-)('find_pattern')
+find_pattern = Group(isc_boolean('isc_boolean'))('find_pattern')
 
 parse_me(find_pattern, 'TRUE')
 parse_me(find_pattern, 'True')
@@ -52,10 +33,10 @@ parse_me(find_pattern, 'No')
 parse_me(find_pattern, 'NO')
 parse_me(find_pattern, '0')
 
-parse_me(find_pattern, 'bogus')
-parse_me(find_pattern, 'wrong')
-parse_me(find_pattern, 'righto')
-parse_me(find_pattern, 'yeah')
-parse_me(find_pattern, 'nope')
-parse_me(find_pattern, 'nah')
-parse_me(find_pattern, '12345')
+for invalid in ('bogus', 'wrong', 'righto', 'yeah', 'nope', 'nah', '12345'):
+    try:
+        parse_me(find_pattern, invalid)
+    except ParseException as error:
+        print('Invalid ISC boolean {!r}: {}'.format(invalid, error))
+    else:
+        raise AssertionError('Unexpectedly accepted {!r}'.format(invalid))

@@ -38,6 +38,9 @@ class TestDomain(unittest.TestCase):
     def test_isc_domain_domain_label_passing(self):
         """ Element domain, Label Domain, passing mode """
         test_data = [
+            'x',
+            '7',
+            'a' * 63,
             'abc',
             'd-f',
             'g-ij',
@@ -52,6 +55,9 @@ class TestDomain(unittest.TestCase):
         """ Element domain, Label Domain, failing mode """
         test_data = [
             'exampl)',
+            '-',
+            'a-',
+            'a' * 64,
         ]
         result = domain_label.runTests(test_data, failureTests=True)
         self.assertTrue(result[0])
@@ -93,6 +99,9 @@ class TestDomain(unittest.TestCase):
         test_data = [
             'abc',
             'def.net',
+            'X.com',
+            'x.uk',
+            'www.x.com',
             'www.hij.net',
             'proxy1.www.klm.net',
             'aaa.proxy1.www.nop.net',
@@ -110,9 +119,10 @@ class TestDomain(unittest.TestCase):
         """ Element domain, Type Fully-Qualified Domain Name, failing mode"""
         test_data = [
             '_965,_tcp.example.net',
+            'x/com',
         ]
         result = domain_fqdn.runTests(test_data, failureTests=True)
-        self.assertFalse(result[0])
+        self.assertTrue(result[0])
 
     def test_isc_domain_domain_generic_fqdn_passing(self):
         """ Element domain; Type Generic FQDN; passing mode """

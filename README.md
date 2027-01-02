@@ -734,7 +734,7 @@ To install this package, consult README.install.md
 # Features
 
 Features:
-* 'include' statements are also folded into the parser
+* `dump-named-conf.py` expands `include` statements before parsing.
 * Relative directory support (not stuck on /etc/bind or /var/lib/bind)
   * Useful for testing many config files in their respective local subdirectory(s).
 * Support for Bind 4.8 to v9.15.1 (working on Bind10)
@@ -742,23 +742,50 @@ Features:
 
 bind9-parser make it so easy to do all of that, and now easier for you.
 
-# Introduction
-Here is a program to parse ``"options { server-id 'example.invalid'; };"`` :
+# Parsing configuration text in Python
+
+This example uses the parser from this repository and pyparsing 3.
+The PyPI release `bind9_parser` 0.9.8 rejects the two options below.
+If you see an error at the hyphen in `memstatistics-file` or at `max-udp-size`,
+check which copy Python imported with `print(bp.__version__, bp.__file__)`.
+
+To accept `//`, `/* ... */` and `#` comments, configure the grammar once and
+reuse it. A deep copy keeps the comment rules local to this parser.
 
 ```python
+from copy import deepcopy
 
-    from bind9_parser import *
-    test_named_conf_text = "options { server-id 'example.invalid'; };"
-    result = clause_statements.parseString(test_named_conf_text, parseAll=True)
-    print(result.asDict())
+import bind9_parser as bp
+import pyparsing as pp
+
+parser = deepcopy(bp.clause_statements)
+parser.ignore(pp.cpp_style_comment)
+parser.ignore(pp.python_style_comment)
+
+named_data = """
+// named.conf
+options {
+    memstatistics-file "/var/named/data/named_mem_stats.txt";  # statistics
+    /* UDP response size */
+    max-udp-size 4096;
+};
+"""
+result = parser.parse_string(named_data, parse_all=True)
+print(result.as_dict())
 ```
 
-The program outputs the following::
+Output
 
 ```python
-    {'options': [{'server_id_name': "'example.invalid'"}]}
+{'options': [{'memstatistics_file': '/var/named/data/named_mem_stats.txt', 'max_udp_size': 4096}]}
 ```
 
+For a configuration containing `include` directives, expand them before passing
+the text to `clause_statements`. The grammar itself does not open files.
+For trusted configurations, `dump-named-conf.py` handles this step and skips
+comments. Use `--root` to specify the local directory containing the included
+files. For example, with `--root ./snapshot`, the script looks for
+`include "/etc/named.root.key";` at `./snapshot/etc/named.root.key`.
 
 
 # Unit Tests
