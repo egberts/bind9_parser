@@ -110,10 +110,10 @@ domain_alphanum_dash_underscore.setName('<alphanum-hyphen-underscore>')
 # Maximum length of TLD is 63.
 # Currently, 25 is the most seen (source: http://data.iana.org/TLD/tlds-alpha-by-domain.txt)
 tld_label = Word(domain_charset_alphas,  min=2, max=24)
-tld_label_regex = '[A-Za-z]{3,24}'
+tld_label_regex = '[A-Za-z]{2,24}'
 tld_label.setName('<tdl-label>')
 
-domain_label_regex = r'[a-zA-Z0-9]{1,1}([a-zA-Z0-9\-]{0,61}){0,1}[a-zA-Z0-9]{1,1}'
+domain_label_regex = r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?'
 domain_label = Regex(domain_label_regex)
 # RFC1123 permitted labels starting with a digit
 domain_label.setName('<level2-domain-label>')
@@ -150,9 +150,9 @@ domain_generic_label.setResultsName('domain_name')
 domain_fqdn_regex = '('\
                         + '(' \
                         + subdomain_label_regex \
-                        + '.' \
+                        + r'\.' \
                         + '){0,16}' + \
-                        domain_label_regex + '.' \
+                        domain_label_regex + r'\.' \
                     + '){0,1}'\
                     + tld_label_regex
 domain_fqdn = Regex(domain_fqdn_regex)
