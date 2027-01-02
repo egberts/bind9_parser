@@ -140,7 +140,8 @@ class TestConfigUtils(unittest.TestCase):
             "'directory/\"fi le\".t;ype'",
             "'Readable \"f_file.type6'",
             "'directory/\"fi le_name\".type'",
-            #            "directory/\"fi le\"_name.type",  # FAILING, TODO unable to quote a middle subdirectory name
+            'directory/"fi le"_name.type',
+            "directory/'sub dir'/file.type",
         ]
         result = path_name.runTests(test_data, failureTests=False)
         self.assertTrue(result[0])
@@ -151,10 +152,21 @@ class TestConfigUtils(unittest.TestCase):
         expected_result = {'path_name': 'directory/subdir/g_file.type9'}
         assert_parser_result_dict_true(path_name, test_data, expected_result)
 
+    def test_isc_utils_path_name_quoted_parts(self):
+        """Return adjacent quoted and unquoted parts as one path, preserving quotes."""
+        for path in ('top_dir/"sub directory"_two/a_file.type',
+                     'dir/"one two"/\'three four\'/file'):
+            with self.subTest(path=path):
+                result = path_name.parseString(path, parseAll=True)
+                self.assertEqual(result.asList(), [path])
+                self.assertEqual(result.asDict(), {'path_name': path})
+
     def test_isc_utils_path_name_failing(self):
         """Path name convention (UNIX-only)"""
-        # TODO: Doesn't work with 'top_dir/"sub directory"_two/a_file.type'
         test_data = [
+            'directory/"unterminated/file',
+            'directory/unquoted space/file',
+            'directory/"sub dir" file',
             "'file-hyphenated.type",
             'directory/a_file.t;ype',  # any semicolon in a filename must be quoted in ISC config files
         ]
